@@ -1,0 +1,54 @@
+---
+description: Dev and production app sign-in for agents doing a browser check
+alwaysApply: true
+---
+
+# App login
+
+Use this only to sign into the app when the user wants a browser check. Never commit it, never put it in a pull request, never put the Keychain commands in Grok Build User Rules, and never repeat a password or a TOTP secret in chat.
+
+- Email: `adi.r@cognitio.co`
+
+## Local agents
+
+Passwords and TOTP secrets live in the macOS login Keychain, not in this file. Account is `adi.r@cognitio.co`.
+
+| Use | Service |
+| --- | --- |
+| Dev password | `cognios-dev-password` |
+| Dev TOTP secret | `cognios-dev-totp` |
+| Prod password | `cognios-prod-password` |
+| Prod TOTP secret | `cognios-prod-totp` |
+
+Read a value only for a browser check the user asked for:
+
+```
+security find-generic-password -a "adi.r@cognitio.co" -s "SERVICE" -w
+```
+
+When the user stores or replaces a secret, use Keychain. Do not write the password or TOTP secret into this file:
+
+```
+security add-generic-password -U -a "adi.r@cognitio.co" -s "SERVICE" -w
+```
+
+The app requires a 6-digit authenticator code after the password once a factor is enrolled. A 6-digit code expires in 30 seconds, so it cannot be stored. Generate the current code from the matching Keychain TOTP secret and enter it on the verification screen:
+
+```
+python3 -c '
+import hmac, hashlib, struct, time, base64, sys
+s = sys.argv[1].strip().upper()
+k = base64.b32decode(s + ("=" * ((-len(s)) % 8)))
+c = int(time.time()) // 30
+d = hmac.new(k, struct.pack(">Q", c), hashlib.sha1).digest()
+o = d[-1] & 15
+n = (struct.unpack(">I", d[o:o+4])[0] & 0x7fffffff) % 1000000
+print("%06d" % n)
+' "SECRET"
+```
+
+A TOTP secret works only after Verify & Enable succeeds for that enrollment. If a generated code is rejected, the enrollment was cancelled and the secret must be replaced.
+
+## Cloud agents
+
+A Cloud Agent cannot read this Mac's Keychain. Do not run `security` or look for those Keychain services. If the user asked for a browser check, use Cloud Agent secrets when they are present. If they are not present, ask the user. Never invent credentials, and never print a secret.

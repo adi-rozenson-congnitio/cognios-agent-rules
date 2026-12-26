@@ -1,0 +1,25 @@
+---
+description: Behavior changes include a local test and a run of that layer's suite before the work is done
+alwaysApply: true
+---
+
+# Testing
+
+A behavior change is not done until a local test covers it and that test has been run. "Local" means a test that fakes the network and model and can run in the current environment, on this Mac or in a Cloud Agent VM.
+
+When a test can be added, check the change by hand first. Use the app, the command, or the failing case until you have seen the result. Then write the test for that result and run it. The test records what you confirmed. It does not guess. If a manual check is not possible, say why, then write the test from the request.
+
+For a bug: reproduce it by hand, write a test that fails on the current code, then fix it until that test passes.
+
+## Where tests go
+
+- Frontend logic: `frontend/tests/**/*.test.mjs` (node:test), next to the area you changed (`chat/`, `report/`, `sources/`, …). From `frontend/`: `npm test`.
+- A frontend `*.test.ts` file is outside that script. Run it with `node --experimental-strip-types --test <file>`.
+- Python engine: `osint_poc/tests/test_*.py`. Stub HTTP, LLM, and vendor clients. From `osint_poc/`: `python -m pytest tests/ --ignore=tests/test_browser_login_live.py`.
+- Edge functions: `supabase/functions/_shared/*.test.ts` or `*_test.ts` beside the module. `deno test --allow-env <file>`.
+
+Run the new test first, then the suite for the layer you touched. UI, layout, and routing changes still need a browser pass over the affected flow. A green unit test does not replace that.
+
+## Keep tests local
+
+Tests fake the network and model. They do not read API keys, call vendors, or hit Vault. `osint_poc/tests/test_browser_login_live.py` is a live Anthropic + browser run. Never include it in the default loop. Live and billed runs follow the paid-calls rule.

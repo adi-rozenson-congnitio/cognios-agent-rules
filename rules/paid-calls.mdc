@@ -1,0 +1,22 @@
+---
+description: Ask before any paid or quota-backed API, live model run, or hosted collection, and warn what it spends
+alwaysApply: true
+---
+
+# Paid calls
+
+Stop and ask before any command, test, or job that spends money or a prepaid quota. The question is the warning: name the service, what will run, and that it costs money or quota. Wait for an explicit yes. Describing the goal is not permission to spend.
+
+Ask before:
+
+- Model calls: Anthropic, OpenRouter, OpenAI, and live browser-use (`osint_poc/tests/test_browser_login_live.py`, or any run that loads a real model key).
+- Vendor OSINT and data APIs: SocialCrawl, RocketReach, Chainalysis Reactor, CloudBurst, Dun & Bradstreet, TronGrid, Brave Search, Google Maps.
+- Hosted work that bills: a Vercel Sandbox collection run, launching or replaying `collection_jobs`, deploys or edge invokes that call those providers.
+
+One failed paid call stops there. Report the error and ask before a retry. Do not fan out a batch, crawl, or "just to see" loop.
+
+Local work needs no ask: `npm test`, pytest with the live file ignored, `deno test` files that stub `fetch`, lint, and typecheck. If a command might pick up a live test because a key is in the environment, exclude that file and say so.
+
+```
+This runs the live browser-login test, which calls Anthropic and spends API credits. Should I run it?
+```

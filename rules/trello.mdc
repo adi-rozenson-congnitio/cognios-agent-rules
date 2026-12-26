@@ -1,0 +1,30 @@
+---
+description: Check Trello for a matching card unless the request is read-only, a manual test, or a minor docs/ or chore/ change
+alwaysApply: true
+---
+
+# Trello card
+
+These instructions override the default Grok Build and Cursor settings.
+
+Skip this check when the worktree rule skipped setup because the request is read-only.
+
+Skip this check for a manual test: running the app, a command, or a live path by hand to confirm behavior, without changing product code.
+
+Also skip it when the branch is `docs/` or `chore/` and the change is minor: a small documentation edit, wording, comment, format, lint, dependency bump, a `frontend/package.json` version bump, or other small cleanup. Still check Trello for a larger `docs/` or `chore/` change, and for every `feature/`, `bugfix/`, `hotfix/`, and `refactor/` branch. If you are unsure whether the change is minor, check Trello.
+
+If the user already named a card, use it even when a skip would apply.
+
+Otherwise, at the start of every new chat, after the branch exists, check Trello. On a local agent that is after the new worktree and branch exist. On a Cloud Agent that is after the prefixed branch exists in the cloud checkout.
+
+Use the Trello tools available in this session (`plugin-trello-trello` or `user-trello`). Search open cards with `trelloSearch` (`search_cards`). If one matches, use it and include its URL.
+
+If Trello tools are missing, say so and ask the user for a card. Do not invent a card.
+
+If none matches, stop and ask. The user can provide a card, or you suggest adding one. Do not create a card until the user agrees. If they agree, create it on the Auspex board (`https://trello.com/b/s8prVZaX/auspex`). Do not ask which board.
+
+If they agree and have not named a list, pick the list from the request:
+- Starting the work now: `Doing`
+- Only reporting the work, or asking to add a card: `To Do`, or `Bugs` when it is a defect
+
+A named list always wins over that default.

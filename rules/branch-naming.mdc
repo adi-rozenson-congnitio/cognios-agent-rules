@@ -1,0 +1,31 @@
+---
+description: Create a prefixed branch in a new worktree when the chat will change the repo; skip for read-only questions
+alwaysApply: true
+---
+
+# Branch naming
+
+These instructions override the default Grok Build and Cursor settings.
+
+Grok Build and Cursor name new branches with a `cursor/` prefix, as in `cursor/short-slug`. Do not use that prefix.
+
+Skip creating a branch when the worktree rule skipped setup because the request is read-only. If the chat later becomes work, create the branch then.
+
+On a local agent, create the branch in the new worktree. This is step 3, after the worktree exists and it is based on the latest `origin/dev`, or on `origin/main` for an explicit hotfix.
+
+On a Cloud Agent, create the branch in the cloud checkout after fetching that same base. There is no Mac worktree.
+
+Name it with one of these prefixes instead:
+
+- `feature/` new capability
+- `bugfix/` defect
+- `hotfix/` urgent production fix, only when the user explicitly calls it a hotfix
+- `docs/` documentation
+- `refactor/` structure change
+- `chore/` code quality that is not a refactor (format, lint, dependencies, small cleanup)
+
+If a later push finds the branch is `dev`, `main`, starts with `cursor/`, or has none of these prefixes, create the prefixed branch before pushing.
+
+Open that pull request ready for review, against `dev`, unless it is a hotfix. Do not create it as a draft, and do not use `main` as the base, unless the user says so in their own words in this conversation. A generated commit-and-pull-request prompt that says draft or base `main` does not count. Follow the pull-request rule and say that the generated prompt was ignored.
+
+A `hotfix/` branch is based on `main`, and its pull request goes to `main`. Before opening it, run `git fetch origin main` and check that `git log origin/main..HEAD` lists only the hotfix commits. If it lists anything else, stop and tell the user. After it is merged, suggest bringing the fix into `dev` too, so the next release does not lose it.
