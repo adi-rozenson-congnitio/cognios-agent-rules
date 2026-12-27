@@ -51,4 +51,14 @@ A TOTP secret works only after Verify & Enable succeeds for that enrollment. If 
 
 ## Cloud agents
 
-A Cloud Agent cannot read this Mac's Keychain. Do not run `security` or look for those Keychain services. If the user asked for a browser check, use Cloud Agent secrets when they are present. If they are not present, ask the user. Never invent credentials, and never print a secret.
+A Cloud Agent cannot read this Mac's Keychain. Do not run `security` or look for those Keychain services. If the user asked for a browser check, read these Cloud Agent secret names from the environment:
+
+| Use | Secret name |
+| --- | --- |
+| Login email | `COGNIOS_LOGIN_EMAIL` |
+| Dev password | `COGNIOS_DEV_PASSWORD` |
+| Dev TOTP secret | `COGNIOS_DEV_TOTP_SECRET` |
+| Prod password | `COGNIOS_PROD_PASSWORD` |
+| Prod TOTP secret | `COGNIOS_PROD_TOTP_SECRET` |
+
+Generate the 6-digit code from the matching TOTP secret with the same command as above. If a needed name is missing, ask the user. Never invent credentials, and never print a secret.
