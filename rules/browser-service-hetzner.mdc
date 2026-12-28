@@ -7,6 +7,12 @@ alwaysApply: true
 
 The production browser service runs on a Hetzner server. The login is `root`.
 
+Read-only checks are fine when a task needs them: logs, service status, and inspecting files or config.
+
+Stop and ask before changing anything on the server. Say what will change and wait for an explicit yes. This includes deploys, restarts, installing packages, editing config or files, secrets, firewall and egress rules, and SSH keys. A request that explicitly names that change counts as a yes.
+
+Never print secrets from the server or the SSH private key. Keep the server's IP address out of the Cognios repository and this rules repo.
+
 ## Local agents
 
 Connect with the SSH alias from `~/.ssh/config`:
@@ -15,18 +21,33 @@ Connect with the SSH alias from `~/.ssh/config`:
 ssh browser-service-hetzner
 ```
 
-That alias uses host `46.62.132.40`, user `root`, and the key `~/.ssh/hetzner_mac`. If the alias is missing, use:
-
-```
-ssh -i ~/.ssh/hetzner_mac -o IdentitiesOnly=yes root@46.62.132.40
-```
-
-Read-only checks are fine when a task needs them: logs, service status, and inspecting files or config.
-
-Stop and ask before changing anything on the server. Say what will change and wait for an explicit yes. This includes deploys, restarts, installing packages, editing config or files, secrets, firewall and egress rules, and SSH keys. A request that explicitly names that change counts as a yes.
-
-Never print secrets from the server, and never copy private keys off this Mac.
+If that alias is missing, say so and ask the user. Never copy private keys off this Mac.
 
 ## Cloud agents
 
-A Cloud Agent does not have this Mac's `~/.ssh/config` or the `hetzner_mac` key. If a task needs the server, say so and ask the user.
+A Cloud Agent cannot read this Mac's `~/.ssh`. Read these Cloud Agent secret names from the environment:
+
+| Use | Secret name |
+| --- | --- |
+| Server address | `BROWSER_SERVICE_HETZNER_HOST` |
+| SSH private key, base64-encoded | `BROWSER_SERVICE_HETZNER_SSH_KEY` |
+
+If either name is missing, say so and ask the user.
+
+Write the key and the server's pinned host key to files outside the repository:
+
+```
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+(umask 077; printf '%s' "$BROWSER_SERVICE_HETZNER_SSH_KEY" | base64 -d > ~/.ssh/browser-service-hetzner)
+printf '%s ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILvzZirtRhQI28Pafh8gmysxIheRrG+Ct6J9H7u9jFmi\n' "$BROWSER_SERVICE_HETZNER_HOST" > ~/.ssh/browser-service-hetzner.known_hosts
+```
+
+Then connect:
+
+```
+ssh -i ~/.ssh/browser-service-hetzner -o IdentitiesOnly=yes -o BatchMode=yes \
+  -o UserKnownHostsFile=~/.ssh/browser-service-hetzner.known_hosts -o StrictHostKeyChecking=yes \
+  "root@$BROWSER_SERVICE_HETZNER_HOST"
+```
+
+If the host key check fails, stop and tell the user.
