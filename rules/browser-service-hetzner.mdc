@@ -1,0 +1,32 @@
+---
+description: Connect to the Hetzner browser-service server and ask before changing it
+alwaysApply: true
+---
+
+# Browser service Hetzner server
+
+The production browser service runs on a Hetzner server. The login is `root`.
+
+## Local agents
+
+Connect with the SSH alias from `~/.ssh/config`:
+
+```
+ssh browser-service-hetzner
+```
+
+That alias uses host `46.62.132.40`, user `root`, and the key `~/.ssh/hetzner_mac`. If the alias is missing, use:
+
+```
+ssh -i ~/.ssh/hetzner_mac -o IdentitiesOnly=yes root@46.62.132.40
+```
+
+Read-only checks are fine when a task needs them: logs, service status, and inspecting files or config.
+
+Stop and ask before changing anything on the server. Say what will change and wait for an explicit yes. This includes deploys, restarts, installing packages, editing config or files, secrets, firewall and egress rules, and SSH keys. A request that explicitly names that change counts as a yes.
+
+Never print secrets from the server, and never copy private keys off this Mac.
+
+## Cloud agents
+
+A Cloud Agent does not have this Mac's `~/.ssh/config` or the `hetzner_mac` key. If a task needs the server, say so and ask the user.
