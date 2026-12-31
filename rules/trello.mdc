@@ -30,3 +30,53 @@ If they agree and have not named a list, pick the list from the request:
 - Only reporting the work, or asking to add a card: `To Do`, or `Bugs` when it is a defect
 
 A named list always wins over that default.
+
+## Card membership
+
+The official Trello MCP can read cards and members. It cannot add or remove a card member. Do that with the Trello REST API.
+
+Never write a client secret, access token, or refresh token into chat, a progress note, a tool argument, a command string, a subagent prompt, a commit, or a pull request. Read the values inside a short script. The script may print only success or failure, card ids, and member names.
+
+By default, every new card is assigned to Adi Rozenson (`adirozenson1`, member id `6b0e9f1baeb05c4f557ab192`). After creating a card, add that member. If the user names a different assignee, use that person instead. Leave other existing members in place unless the user asks to replace or remove them.
+
+Add a member with `POST https://api.trello.com/1/cards/{cardId}/idMembers` and `value` set to the member id. Remove a member with `DELETE https://api.trello.com/1/cards/{cardId}/idMembers/{memberId}`. Send `Authorization: Bearer` and the access token. Look up a member id from the board members when the user names someone else.
+
+The access token lasts about one hour. When a Trello call returns 401, or the token is older than that, refresh it at `https://auth.atlassian.com/oauth/token` with `grant_type=refresh_token`, the client id, the client secret, and the current refresh token. Refresh tokens are single-use. Write both the new access token and the new refresh token back to the same store before making another Trello call. If refresh fails, stop and ask the user to authorize Trello again.
+
+### Local agents
+
+The OAuth values live in the macOS login Keychain. Account is `adi.r@cognitio.co`.
+
+| Use | Service |
+| --- | --- |
+| Client id | `trello-llm-api-oauth-client-id` |
+| Client secret | `trello-llm-api-oauth-client-secret` |
+| Access token | `trello-llm-api-oauth-access-token` |
+| Refresh token | `trello-llm-api-oauth-refresh-token` |
+
+Read a value only inside the assignment or refresh script:
+
+```
+security find-generic-password -a "adi.r@cognitio.co" -s "SERVICE" -w
+```
+
+Write a refreshed token with:
+
+```
+security add-generic-password -U -a "adi.r@cognitio.co" -s "SERVICE" -w
+```
+
+Do not run the read command by itself in the terminal, and do not let its output appear in the chat.
+
+### Cloud agents
+
+A Cloud Agent cannot read this Mac's Keychain. Do not run `security`. Read these Cloud Agent secret names from the environment inside the assignment or refresh script:
+
+| Use | Secret name |
+| --- | --- |
+| Client id | `TRELLO_OAUTH_CLIENT_ID` |
+| Client secret | `TRELLO_OAUTH_CLIENT_SECRET` |
+| Access token | `TRELLO_OAUTH_ACCESS_TOKEN` |
+| Refresh token | `TRELLO_OAUTH_REFRESH_TOKEN` |
+
+Do not echo those environment variables. If a needed name is missing, ask the user. A Cloud Agent cannot write a rotated refresh token back to this Mac's Keychain. After a refresh, tell the user the Cloud Agent secrets need the new access token and refresh token. If the refresh token is missing or rejected, ask the user to authorize Trello again. Never invent credentials, and never print a secret.
