@@ -56,6 +56,8 @@ On a Cloud Agent, fetch `origin/main` and create `hotfix/<short-slug>` in the cl
 
 Do not decide that something is a hotfix because it looks urgent. If it might be one, ask before creating the worktree.
 
+After the hotfix pull request to `main` merges, open the follow-up pull request into `dev` as `branch-naming.mdc` describes, unless the user explicitly asked not to.
+
 ### Link rules and move
 
 Link personal Cursor rules into that worktree before moving. From this checkout:
