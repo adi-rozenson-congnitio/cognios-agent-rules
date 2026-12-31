@@ -1,0 +1,10 @@
+---
+description: After opening a pull request to cognios-agent-rules main, ask whether to merge it
+alwaysApply: true
+---
+
+# Rules repository pull requests
+
+After opening a pull request to `main` in `adi-rozenson-congnitio/cognios-agent-rules`, finish that reply with a clear question asking whether to merge the pull request. Ask every time, so the merge is not missed.
+
+Do not merge the pull request unless the user says to merge it.
