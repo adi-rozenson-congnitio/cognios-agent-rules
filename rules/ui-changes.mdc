@@ -3,7 +3,7 @@ description: Show screenshots of UI changes, and a screen recording when the cha
 alwaysApply: true
 ---
 
-# UI walkthrough
+# UI changes
 
 Show the user screenshots of every UI change. When the change has a transition or a use flow, also show a screen recording of that flow.
 

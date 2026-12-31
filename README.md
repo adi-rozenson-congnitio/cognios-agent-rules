@@ -13,7 +13,7 @@ The ignored Cognios rules live in `rules/`:
 - `trello.mdc`
 - `chat-title.mdc`
 - `testing.mdc`
-- `ui-walkthrough.mdc`
+- `ui-changes.mdc`
 - `paid-calls.mdc`
 - `app-login.mdc`
 - `browser-service-hetzner.mdc`
