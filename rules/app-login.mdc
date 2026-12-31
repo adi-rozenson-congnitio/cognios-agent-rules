@@ -5,9 +5,19 @@ alwaysApply: true
 
 # App login
 
-Use this only to sign into the app when the user wants a browser check. Never commit it, never put it in a pull request, never put the Keychain commands in Grok Build User Rules, and never repeat a password or a TOTP secret in chat.
+Use this only to sign into the app when the user wants a browser check. Never commit it, never put it in a pull request, and never put the Keychain commands in Grok Build User Rules.
+
+Never write a password, a TOTP secret, or a current 6-digit code into chat, a progress note, a tool argument, a command string, a subagent prompt, a screenshot caption, a commit, or a pull request. Grok Build shows those surfaces, so a fill step that includes the value leaks it.
 
 - Email: `adi.r@cognitio.co`
+
+## How to sign in
+
+Fill the login form from a short script that reads the secret itself and types it into the page. Keep that script outside the repository. The script may print only success or failure.
+
+Do not run a bare Keychain read, environment dump, or TOTP command whose output is the secret or the current code. Do not pass a password, TOTP secret, or current code to `browser_fill`, `browser_type`, computer-use typing, or any other tool that records the typed value in its arguments. Do not put those values in a prompt to a browser helper or child agent.
+
+If sign-in fails, report the failure without repeating the value. A progress note may say that sign-in is happening. It must not include the password, TOTP secret, or code.
 
 ## Local agents
 
@@ -20,11 +30,13 @@ Passwords and TOTP secrets live in the macOS login Keychain, not in this file. A
 | Prod password | `cognios-prod-password` |
 | Prod TOTP secret | `cognios-prod-totp` |
 
-Read a value only for a browser check the user asked for:
+Read a value only for a browser check the user asked for. Read it inside the sign-in script, for the matching service:
 
 ```
 security find-generic-password -a "adi.r@cognitio.co" -s "SERVICE" -w
 ```
+
+Do not run that command by itself in the terminal, and do not let its output appear in the chat.
 
 When the user stores or replaces a secret, use Keychain. Do not write the password or TOTP secret into this file:
 
@@ -32,7 +44,7 @@ When the user stores or replaces a secret, use Keychain. Do not write the passwo
 security add-generic-password -U -a "adi.r@cognitio.co" -s "SERVICE" -w
 ```
 
-The app requires a 6-digit authenticator code after the password once a factor is enrolled. A 6-digit code expires in 30 seconds, so it cannot be stored. Generate the current code from the matching Keychain TOTP secret and enter it on the verification screen:
+The app requires a 6-digit authenticator code after the password once a factor is enrolled. A 6-digit code expires in 30 seconds, so it cannot be stored. Generate the current code inside the same sign-in script from the matching Keychain TOTP secret, fill the verification screen from that script, and never print the secret or the code:
 
 ```
 python3 -c '
@@ -47,11 +59,13 @@ print("%06d" % n)
 ' "SECRET"
 ```
 
+That snippet is the algorithm only. Do not put the real TOTP secret on the command line, and do not run a command that prints the current code into the terminal card.
+
 A TOTP secret works only after Verify & Enable succeeds for that enrollment. If a generated code is rejected, the enrollment was cancelled and the secret must be replaced.
 
 ## Cloud agents
 
-A Cloud Agent cannot read this Mac's Keychain. Do not run `security` or look for those Keychain services. If the user asked for a browser check, read these Cloud Agent secret names from the environment:
+A Cloud Agent cannot read this Mac's Keychain. Do not run `security` or look for those Keychain services. If the user asked for a browser check, read these Cloud Agent secret names from the environment inside the sign-in script:
 
 | Use | Secret name |
 | --- | --- |
@@ -61,4 +75,4 @@ A Cloud Agent cannot read this Mac's Keychain. Do not run `security` or look for
 | Prod password | `COGNIOS_PROD_PASSWORD` |
 | Prod TOTP secret | `COGNIOS_PROD_TOTP_SECRET` |
 
-Generate the 6-digit code from the matching TOTP secret with the same command as above. If a needed name is missing, ask the user. Never invent credentials, and never print a secret.
+Generate the 6-digit code from the matching TOTP secret inside that same script, with the algorithm above. Do not echo those environment variables, and do not print the code. If a needed name is missing, ask the user. Never invent credentials, and never print a secret.
