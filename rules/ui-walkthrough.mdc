@@ -1,0 +1,29 @@
+---
+description: Show screenshots of UI changes, and a screen recording when the change has a transition or a use flow
+alwaysApply: true
+---
+
+# UI walkthrough
+
+Treat a UI change as unfinished until the user can see it.
+
+After the browser pass required by `testing.mdc`, show the result in the chat.
+
+When a pull request is opened, put the same captures in the pull request body.
+
+Show screenshots of every UI change: layout, styling, copy, a new or moved control, a new screen, or a changed empty, error, loading, or success state. Capture the screen an investigator would look at. Include the before state when the difference is the point.
+
+When the change has a transition or a use flow, also show a screen recording of that flow.
+
+- A transition is motion or a state change the investigator watches: opening or closing a panel, modal, menu, or toast; a route change; a drag; an expand or collapse.
+- A use flow is the investigator clicking, typing, and submitting through the changed path.
+
+Keep the set small: one or two screenshots of the changed screen, plus one recording of the flow, is enough.
+
+Start a recording just before the changed interaction and stop when the result is visible. Leave out sign-in, setup, and failed attempts.
+
+If a capture fails, fix the UI and capture again.
+
+If a screenshot or recording cannot be made, say why. Do not say the UI was shown.
+
+Keep passwords, TOTP secrets, and current codes out of every screenshot, recording, and caption.

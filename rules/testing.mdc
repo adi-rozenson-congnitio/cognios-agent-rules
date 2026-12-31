@@ -18,7 +18,7 @@ For a bug: reproduce it by hand, write a test that fails on the current code, th
 - Python engine: `osint_poc/tests/test_*.py`. Stub HTTP, LLM, and vendor clients. From `osint_poc/`: `python -m pytest tests/ --ignore=tests/test_browser_login_live.py`.
 - Edge functions: `supabase/functions/_shared/*.test.ts` or `*_test.ts` beside the module. `deno test --allow-env <file>`.
 
-Run the new test first, then the suite for the layer you touched. UI, layout, and routing changes still need a browser pass over the affected flow. A green unit test does not replace that.
+Run the new test first, then the suite for the layer you touched. UI, layout, and routing changes still need a browser pass over the affected flow. A green unit test does not replace that. After that browser pass, show the UI change as `ui-walkthrough.mdc` describes.
 
 ## Keep tests local
 
