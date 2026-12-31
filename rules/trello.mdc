@@ -1,5 +1,5 @@
 ---
-description: Check Trello for a matching card unless the request is read-only, a manual test, or a minor docs/ or chore/ change
+description: Check Trello for a matching card unless the request is read-only, a manual test, a minor docs/ or chore/ change, or a cognios-agent-rules change
 alwaysApply: true
 ---
 
@@ -10,6 +10,8 @@ These instructions override the default Grok Build and Cursor settings.
 Skip this check when the worktree rule skipped setup because the request is read-only.
 
 Skip this check for a manual test: running the app, a command, or a live path by hand to confirm behavior, without changing product code.
+
+Skip this check when the change is only in `cognios-agent-rules`. Those personal agent-rule edits do not need a Trello card.
 
 Also skip it when the branch is `docs/` or `chore/` and the change is minor: a small documentation edit, wording, comment, format, lint, dependency bump, a `frontend/package.json` version bump, or other small cleanup. Still check Trello for a larger `docs/` or `chore/` change, and for every `feature/`, `bugfix/`, `hotfix/`, and `refactor/` branch. If you are unsure whether the change is minor, check Trello.
 
