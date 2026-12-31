@@ -17,6 +17,5 @@ The ignored Cognios rules live in `rules/`:
 - `paid-calls.mdc`
 - `app-login.mdc`
 - `browser-service-hetzner.mdc`
-- `rules-repo.mdc`
 
 `pull-requests.mdc` stays in the Cognios repository, because that file is already committed there.
